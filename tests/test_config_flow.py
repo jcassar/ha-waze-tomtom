@@ -156,6 +156,18 @@ async def test_copy_from_waze(hass: HomeAssistant, tomtom: FakeTomTom) -> None:
     assert options[CONF_INCL_FILTER] == []
     assert options[CONF_EXCL_FILTER] == ["I-35"]
     assert options[CONF_TIME_DELTA] == {"minutes": 10}
+    assert result["data"]["migrate_from"] == waze.entry_id
+    # Without "Replace the Waze route": a plain copy.
+    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"next_step_id": "waze"})
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_WAZE_ENTRY: waze.entry_id, "replace_waze": False}
+    )
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"],
+        {CONF_NAME: "Copy", CONF_ORIGIN: ORIGIN, CONF_DESTINATION: DESTINATION, CONF_REGION: "us", CONF_API_KEY: KEY},
+    )
+    assert "migrate_from" not in result["data"]
     # The menu's other choice: a new route.
     result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
     result = await hass.config_entries.flow.async_configure(result["flow_id"], {"next_step_id": "route"})

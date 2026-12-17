@@ -13,8 +13,9 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.typing import ConfigType
 
 from .api import TomTomClient
-from .const import CONF_REFERER, DOMAIN
+from .const import CONF_MIGRATE_FROM, CONF_REFERER, DOMAIN
 from .coordinator import TomTomConfigEntry, TomTomTravelTimeCoordinator
+from .migrate import async_take_over_waze
 from .services import async_setup_services
 
 PLATFORMS: list[Platform] = [Platform.SENSOR]
@@ -28,7 +29,9 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: TomTomConfigEntry) -> bool:
-    """Reads the route once, then sets up its sensor."""
+    """Takes over the Waze route it replaces (first setup only), reads the route once, then sets up its sensor."""
+    if entry.data.get(CONF_MIGRATE_FROM):
+        await async_take_over_waze(hass, entry)
     client = TomTomClient(async_get_clientsession(hass), entry.data[CONF_API_KEY], entry.data.get(CONF_REFERER))
     coordinator = TomTomTravelTimeCoordinator(hass, entry, client)
     entry.runtime_data = coordinator

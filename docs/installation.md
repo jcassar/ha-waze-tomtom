@@ -34,7 +34,8 @@ route reading is one request; an address is searched once a day, on the Search A
 - **TomTom API key** and **Allowed domain of the key** (only for a key limited to domains). The next route
   suggests both.
 
-When Waze Travel Time routes exist, the first screen offers to copy one: see
+When Waze Travel Time routes exist, the first screen offers to copy one, and to replace it (its sensor is taken
+over, entity ID and history included, and the Waze entry removed): see
 [Moving from Waze](../README.md#moving-from-waze-travel-time).
 
 To change a route later: the entry's **⋮ > Reconfigure**. To change its options: **Configure**.

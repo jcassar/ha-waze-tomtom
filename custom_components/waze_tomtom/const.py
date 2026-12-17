@@ -33,6 +33,8 @@ CONF_TIME_DELTA = "time_delta"
 CONF_MONTHLY_QUOTA = "monthly_quota"
 CONF_WAZE_ENTRY = "waze_entry"
 CONF_REFERER = "referer"
+CONF_REPLACE_WAZE = "replace_waze"
+CONF_MIGRATE_FROM = "migrate_from"
 
 DEFAULT_NAME = "Travel Time"
 DEFAULT_TIME_DELTA: dict[str, int] = {"minutes": 0}

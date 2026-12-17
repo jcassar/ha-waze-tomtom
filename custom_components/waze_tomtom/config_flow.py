@@ -52,7 +52,9 @@ from .const import (
     CONF_INCL_FILTER,
     CONF_ORIGIN,
     CONF_REALTIME,
+    CONF_MIGRATE_FROM,
     CONF_REFERER,
+    CONF_REPLACE_WAZE,
     CONF_TIME_DELTA,
     CONF_UNITS,
     CONF_VEHICLE_TYPE,
@@ -194,6 +196,7 @@ class TomTomTravelTimeConfigFlow(ConfigFlow, domain=DOMAIN):
     def __init__(self) -> None:
         self._suggested: dict[str, Any] = {}
         self._options: dict[str, Any] | None = None
+        self._migrate_from: str | None = None
 
     @staticmethod
     @callback
@@ -227,6 +230,7 @@ class TomTomTravelTimeConfigFlow(ConfigFlow, domain=DOMAIN):
                 CONF_REGION: str(waze.data.get(CONF_REGION) or DEFAULT_REGION).lower(),
             }
             self._options = options_from_waze(self.hass, waze)
+            self._migrate_from = waze.entry_id if user_input.get(CONF_REPLACE_WAZE, True) else None
             return await self.async_step_route()
         return self.async_show_form(
             step_id="waze",
@@ -237,7 +241,8 @@ class TomTomTravelTimeConfigFlow(ConfigFlow, domain=DOMAIN):
                             options=[SelectOptionDict(value=e.entry_id, label=e.title) for e in wazes],
                             mode=SelectSelectorMode.LIST,
                         )
-                    )
+                    ),
+                    vol.Optional(CONF_REPLACE_WAZE, default=True): BooleanSelector(),
                 }
             ),
         )
@@ -261,6 +266,8 @@ class TomTomTravelTimeConfigFlow(ConfigFlow, domain=DOMAIN):
                     return self.async_update_reload_and_abort(
                         self._get_reconfigure_entry(), title=data[CONF_NAME], data=data
                     )
+                if self._migrate_from:
+                    data[CONF_MIGRATE_FROM] = self._migrate_from
                 return self.async_create_entry(
                     title=data[CONF_NAME], data=data, options=self._options or default_options(self.hass)
                 )

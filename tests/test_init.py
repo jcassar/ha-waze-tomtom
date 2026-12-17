@@ -14,7 +14,12 @@ from homeassistant.const import CONF_API_KEY, CONF_NAME, CONF_REGION
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er, issue_registry as ir
 from homeassistant.setup import async_setup_component
-from pytest_homeassistant_custom_component.common import MockConfigEntry, async_fire_time_changed
+from pytest_homeassistant_custom_component.common import (
+    MockConfigEntry,
+    MockModule,
+    async_fire_time_changed,
+    mock_integration,
+)
 from pytest_homeassistant_custom_component.components.diagnostics import get_diagnostics_for_config_entry
 
 from custom_components.waze_tomtom.const import (
@@ -232,3 +237,39 @@ async def test_diagnostics(hass: HomeAssistant, hass_client, loaded_entry: MockC
     assert diag["data"][CONF_API_KEY] == "**REDACTED**"
     assert diag["coordinator_data"]["duration"] == 18.5
     assert diag["update_interval_minutes"] == 5
+
+
+async def test_take_over_waze(hass: HomeAssistant, tomtom: FakeTomTom, entry_data) -> None:
+    registry = er.async_get(hass)
+    mock_integration(hass, MockModule("waze_travel_time"))  # the real one needs pywaze, not in the test harness
+    waze = MockConfigEntry(domain="waze_travel_time", title="Commute", data={})
+    waze.add_to_hass(hass)
+    old = registry.async_get_or_create(
+        "sensor", "waze_travel_time", waze.entry_id, config_entry=waze, suggested_object_id="commute_time"
+    )
+    registry.async_update_entity(old.entity_id, name="My commute", icon="mdi:road", labels={"travel"})
+    entry = MockConfigEntry(
+        domain=DOMAIN, title="Commute", data={**entry_data, "migrate_from": waze.entry_id}, options=dict(DEFAULT_OPTIONS)
+    )
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert hass.config_entries.async_get_entry(waze.entry_id) is None
+    assert "migrate_from" not in entry.data
+    new = registry.async_get("sensor.commute_time")
+    assert new is not None and new.platform == DOMAIN and new.config_entry_id == entry.entry_id
+    assert new.name == "My commute" and new.icon == "mdi:road" and new.labels == {"travel"}
+    assert float(hass.states.get("sensor.commute_time").state) == 18.5
+
+
+async def test_take_over_waze_already_gone(hass: HomeAssistant, tomtom: FakeTomTom, entry_data) -> None:
+    registry = er.async_get(hass)
+    orphan = registry.async_get_or_create("sensor", "waze_travel_time", "gone", suggested_object_id="old_route")
+    hidden = MockConfigEntry(domain=DOMAIN, title="x", data={**entry_data, "migrate_from": "gone"},
+                             options=dict(DEFAULT_OPTIONS))
+    hidden.add_to_hass(hass)
+    # The orphan sensor has no config entry: nothing to take over, the flag is cleared.
+    assert await hass.config_entries.async_setup(hidden.entry_id)
+    await hass.async_block_till_done()
+    assert "migrate_from" not in hidden.data
+    assert registry.async_get(orphan.entity_id) is not None

@@ -16,7 +16,7 @@
     "step": {
       "user": {
         "title": "Waze-compatible Travel Time (TomTom)",
-        "description": "Set up a new route, or copy one from Waze Travel Time (its name, places, region and options).",
+        "description": "Set up a new route, or copy one from Waze Travel Time (its name, places, region and options), replacing its sensor if you wish.",
         "menu_options": {
           "route": "New route",
           "waze": "Copy a Waze Travel Time route"
@@ -24,9 +24,13 @@
       },
       "waze": {
         "title": "Copy a Waze route",
-        "description": "Pick the Waze Travel Time route to copy. The Waze entry is left as it is: delete it yourself once this one works.",
+        "description": "Pick the Waze Travel Time route to copy: its name, places, region and options.",
         "data": {
-          "waze_entry": "Waze route"
+          "waze_entry": "Waze route",
+          "replace_waze": "Replace the Waze route"
+        },
+        "data_description": {
+          "replace_waze": "The new sensor takes over the Waze sensor's entity ID (so dashboards, automations, history and statistics carry on), name, icon, area and labels, and the Waze entry is deleted. Off: the Waze entry stays as it is."
         }
       },
       "route": {
