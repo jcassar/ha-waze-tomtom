@@ -1,4 +1,4 @@
-"""The tomtom_travel_time.get_travel_times action: Waze's get_travel_times, same fields, same answer.
+"""The waze_tomtom.get_travel_times action: Waze's get_travel_times, same fields, same answer.
 
 Copyright (c) 2026 Cassar & Son Industries L.L.C.
 SPDX-License-Identifier: GPL-3.0-or-later

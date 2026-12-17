@@ -4,4 +4,4 @@ asyncio_default_fixture_loop_scope = "function"
 testpaths = ["tests"]
 
 [tool.coverage.run]
-source = ["custom_components.tomtom_travel_time"]
+source = ["custom_components.waze_tomtom"]

@@ -1,7 +1,7 @@
 <!-- Copyright (c) 2026 Cassar & Son Industries L.L.C. SPDX-License-Identifier: GPL-3.0-or-later -->
 # Actions
 
-## tomtom_travel_time.get_travel_times
+## waze_tomtom.get_travel_times
 
 Every route between two places, as a response. The fields are Waze Travel Time's:
 
@@ -19,7 +19,7 @@ Every route between two places, as a response. The fields are Waze Travel Time's
 | `config_entry_id` | The route whose API key to use (default: the first route set up) |
 
 ```yaml
-action: tomtom_travel_time.get_travel_times
+action: waze_tomtom.get_travel_times
 data:
   origin: person.someone
   destination: zone.work
@@ -46,7 +46,7 @@ routes:
 
 ```yaml
 sequence:
-  - action: tomtom_travel_time.get_travel_times
+  - action: waze_tomtom.get_travel_times
     data:
       origin: zone.home
       destination: zone.work

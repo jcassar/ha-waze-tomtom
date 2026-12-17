@@ -7,7 +7,7 @@
     "error": {
       "cannot_connect": "TomTom could not be reached. Check Home Assistant's internet connection and try again.",
       "invalid_auth": "TomTom refused this API key. Copy it again from your TomTom developer dashboard (Keys), and check that it includes the Routing API and the Search API.",
-      "quota_exceeded": "This key has used up its requests for today (TomTom's free plan: 2,500 a day). Try again tomorrow, or use another key.",
+      "quota_exceeded": "This key has used up its requests (TomTom's free plan: about 20,000 routing requests a month). Try again later, or use another key.",
       "unknown_place": "TomTom found no place for this. Check the address, the coordinates or the entity.",
       "no_route": "TomTom found no route between these two places.",
       "unknown": "Unexpected error. The log has the details.",
@@ -15,7 +15,7 @@
     },
     "step": {
       "user": {
-        "title": "TomTom Travel Time",
+        "title": "Waze-compatible Travel Time (TomTom)",
         "description": "Set up a new route, or copy one from Waze Travel Time (its name, places, region and options).",
         "menu_options": {
           "route": "New route",
@@ -42,7 +42,7 @@
         },
         "data_description": {
           "region": "Narrows the address search to the region's countries.",
-          "api_key": "Routes that share a key share its requests a day.",
+          "api_key": "Routes that share a key share its monthly requests.",
           "referer": "Only for a key limited to some domains on your TomTom dashboard: one of those domains, sent to TomTom with each request. Leave it empty otherwise."
         }
       },
@@ -72,13 +72,13 @@
           "time_delta": "Time delta",
           "units": "Units",
           "vehicle_type": "Vehicle type",
-          "daily_quota": "API key's requests a day"
+          "monthly_quota": "API key's routing requests a month"
         },
         "data_description": {
           "base_coordinates": "When TomTom finds several places for an address, it picks the one nearest these coordinates.",
           "time_delta": "Leave this long from now. A negative time uses the usual traffic at that time of day.",
           "incl_filter": "The sensor's street_names attribute lists the names of the current route.",
-          "daily_quota": "TomTom's free plan gives 2,500 a day. Routes sharing a key are read less often than every 5 minutes when needed to stay within it."
+          "monthly_quota": "TomTom's free plan gives about 20,000 a month (your key's limit is on TomTom's dashboard). Routes sharing a key are read less often than every 5 minutes when needed to stay within it."
         }
       }
     }
@@ -166,13 +166,13 @@
       "message": "Unable to determine origin or destination"
     },
     "no_entry": {
-      "message": "Set up a TomTom Travel Time route first: the action uses its API key"
+      "message": "Set up a Waze-compatible Travel Time (TomTom) route first: the action uses its API key"
     }
   },
   "issues": {
     "too_many_polling_routes": {
       "title": "Too many TomTom routes polling automatically",
-      "description": "An API key carries more routes than its requests a day can read once an hour, so they are read less often.\n\nTo read them more often, remove routes you no longer need, give some routes another API key, raise the key's requests a day in the options if your TomTom plan allows it, or turn off automatic polling for some routes (the entry's menu, System options) and update them with the `homeassistant.update_entity` action when needed."
+      "description": "An API key carries more routes than its requests a month can read once an hour, so they are read less often.\n\nTo read them more often, remove routes you no longer need, give some routes another API key, raise the key's requests a month in the options if your TomTom plan allows it, or turn off automatic polling for some routes (the entry's menu, System options) and update them with the `homeassistant.update_entity` action when needed."
     }
   },
   "services": {
@@ -239,5 +239,5 @@
       }
     }
   },
-  "title": "TomTom Travel Time"
+  "title": "Waze-compatible Travel Time (TomTom)"
 }

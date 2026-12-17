@@ -80,4 +80,4 @@ get_travel_times:
       required: false
       selector:
         config_entry:
-          integration: tomtom_travel_time
+          integration: waze_tomtom

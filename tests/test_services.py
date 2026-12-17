@@ -12,7 +12,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.tomtom_travel_time.api import (
+from custom_components.waze_tomtom.api import (
     TomTomClient,
     TomTomError,
     _error_message,
@@ -20,8 +20,8 @@ from custom_components.tomtom_travel_time.api import (
     referer_url,
     street_names,
 )
-from custom_components.tomtom_travel_time.const import DOMAIN
-from custom_components.tomtom_travel_time.travel import clean_filter, time_delta_minutes
+from custom_components.waze_tomtom.const import DOMAIN
+from custom_components.waze_tomtom.travel import clean_filter, time_delta_minutes
 
 from .conftest import ADDRESS, DESTINATION, ORIGIN, FakeTomTom
 

@@ -1,4 +1,4 @@
-"""TomTom Travel Time: Waze Travel Time's sensors and action, on TomTom's official Routing API.
+"""Waze-compatible Travel Time (TomTom): Waze Travel Time's sensors and action, on TomTom's official Routing API.
 
 Copyright (c) 2026 Cassar & Son Industries L.L.C.
 SPDX-License-Identifier: GPL-3.0-or-later

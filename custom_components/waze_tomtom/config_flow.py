@@ -1,5 +1,5 @@
 """Config flow: a route (name, origin, destination, region) and a TomTom API key, typed or copied from a Waze Travel
-Time entry. Options: Waze's options, plus the key's requests a day.
+Time entry. Options: Waze's options, plus the key's routing requests a month.
 
 Copyright (c) 2026 Cassar & Son Industries L.L.C.
 SPDX-License-Identifier: GPL-3.0-or-later
@@ -46,7 +46,7 @@ from .const import (
     CONF_AVOID_SUBSCRIPTION_ROADS,
     CONF_AVOID_TOLL_ROADS,
     CONF_BASE_COORDINATES,
-    CONF_DAILY_QUOTA,
+    CONF_MONTHLY_QUOTA,
     CONF_DESTINATION,
     CONF_EXCL_FILTER,
     CONF_INCL_FILTER,
@@ -57,7 +57,7 @@ from .const import (
     CONF_UNITS,
     CONF_VEHICLE_TYPE,
     CONF_WAZE_ENTRY,
-    DEFAULT_DAILY_QUOTA,
+    DEFAULT_MONTHLY_QUOTA,
     DEFAULT_FILTER,
     DEFAULT_NAME,
     DEFAULT_OPTIONS,
@@ -92,8 +92,8 @@ OPTIONS_SCHEMA = vol.Schema(
         vol.Optional(CONF_AVOID_FERRIES): BooleanSelector(),
         vol.Optional(CONF_TIME_DELTA): DurationSelector(DurationSelectorConfig(allow_negative=True)),
         vol.Optional(CONF_BASE_COORDINATES): LocationSelector(),
-        vol.Required(CONF_DAILY_QUOTA): NumberSelector(
-            NumberSelectorConfig(min=100, max=1_000_000, step=100, mode=NumberSelectorMode.BOX)
+        vol.Required(CONF_MONTHLY_QUOTA): NumberSelector(
+            NumberSelectorConfig(min=1000, max=100_000_000, step=1000, mode=NumberSelectorMode.BOX)
         ),
     }
 )
@@ -198,7 +198,7 @@ class TomTomTravelTimeConfigFlow(ConfigFlow, domain=DOMAIN):
     @staticmethod
     @callback
     def async_get_options_flow(config_entry: ConfigEntry) -> TomTomTravelTimeOptionsFlow:
-        """Waze's options and the daily requests."""
+        """Waze's options and the monthly requests."""
         return TomTomTravelTimeOptionsFlow()
 
     def _known_key(self) -> dict[str, str]:
@@ -312,7 +312,7 @@ class TomTomTravelTimeConfigFlow(ConfigFlow, domain=DOMAIN):
 
 
 class TomTomTravelTimeOptionsFlow(OptionsFlowWithReload):
-    """Waze's options, and the key's requests a day."""
+    """Waze's options, and the key's routing requests a month."""
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """One form."""
@@ -321,7 +321,7 @@ class TomTomTravelTimeOptionsFlow(OptionsFlowWithReload):
             user_input[CONF_EXCL_FILTER] = clean_filter(user_input.get(CONF_EXCL_FILTER)) or DEFAULT_FILTER
             if user_input.get(CONF_TIME_DELTA) is None:
                 user_input[CONF_TIME_DELTA] = DEFAULT_TIME_DELTA
-            user_input[CONF_DAILY_QUOTA] = int(user_input.get(CONF_DAILY_QUOTA) or DEFAULT_DAILY_QUOTA)
+            user_input[CONF_MONTHLY_QUOTA] = int(user_input.get(CONF_MONTHLY_QUOTA) or DEFAULT_MONTHLY_QUOTA)
             for key in (CONF_REALTIME, CONF_AVOID_TOLL_ROADS, CONF_AVOID_SUBSCRIPTION_ROADS, CONF_AVOID_FERRIES):
                 user_input.setdefault(key, False)
             return self.async_create_entry(data=user_input)

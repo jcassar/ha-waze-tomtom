@@ -3,10 +3,10 @@
 
 ## 1. Download
 
-In HACS: **⋮ > Custom repositories**, add `https://github.com/jcassar/ha-tomtom-travel-time` as an *Integration*,
-then download **TomTom Travel Time**. A first install needs no restart; an update with new Python code does.
+In HACS: **⋮ > Custom repositories**, add `https://github.com/jcassar/ha-waze-tomtom` as an *Integration*,
+then download **Waze-compatible Travel Time (TomTom)**. A first install needs no restart; an update with new Python code does.
 
-By hand: copy `custom_components/tomtom_travel_time` into your configuration's `custom_components` folder and
+By hand: copy `custom_components/waze_tomtom` into your configuration's `custom_components` folder and
 restart Home Assistant.
 
 ## 2. The TomTom API key
@@ -19,11 +19,12 @@ restart Home Assistant.
    key**. TomTom matches the domain exactly: a key limited to `example.com` refuses `ha.example.com` unless
    `ha.example.com` or `*.example.com` is listed too.
 
-The free plan gives 2,500 requests a day. Each route reading is one request; an address is searched once a day.
+The free plan gives about 20,000 routing requests a month (your key's limits are on TomTom's dashboard). Each
+route reading is one request; an address is searched once a day, on the Search API's own allowance.
 
 ## 3. Add a route
 
-**Settings > Devices & services > Add integration > TomTom Travel Time.**
+**Settings > Devices & services > Add integration > Waze-compatible Travel Time (TomTom).**
 
 - **Name**: the sensor's name.
 - **Origin**, **Destination**: an address or a place's name, `latitude,longitude`, a zone's name (`Home`), or an

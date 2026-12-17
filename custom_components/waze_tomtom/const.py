@@ -1,4 +1,4 @@
-"""Constants of the TomTom Travel Time integration.
+"""Constants of the Waze-compatible Travel Time (TomTom) integration.
 
 The option names and values are the ones of Home Assistant's Waze Travel Time integration, so a Waze route moves
 over unchanged (settings, automations calling the action, templates reading the attributes).
@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import logging
 
-DOMAIN = "tomtom_travel_time"
+DOMAIN = "waze_tomtom"
 LOGGER = logging.getLogger(__package__)
 WAZE_DOMAIN = "waze_travel_time"
 
@@ -30,18 +30,20 @@ CONF_AVOID_TOLL_ROADS = "avoid_toll_roads"
 CONF_AVOID_SUBSCRIPTION_ROADS = "avoid_subscription_roads"
 CONF_AVOID_FERRIES = "avoid_ferries"
 CONF_TIME_DELTA = "time_delta"
-CONF_DAILY_QUOTA = "daily_quota"
+CONF_MONTHLY_QUOTA = "monthly_quota"
 CONF_WAZE_ENTRY = "waze_entry"
 CONF_REFERER = "referer"
 
-DEFAULT_NAME = "TomTom Travel Time"
+DEFAULT_NAME = "Travel Time"
 DEFAULT_TIME_DELTA: dict[str, int] = {"minutes": 0}
 DEFAULT_REALTIME = True
 DEFAULT_VEHICLE_TYPE = "car"
 DEFAULT_FILTER: list[str] = []
 DEFAULT_REGION = "us"
-# TomTom's free plan: 2,500 non-tile requests a day. A paid plan can raise it in the options.
-DEFAULT_DAILY_QUOTA = 2500
+# TomTom's free plan: about 20,000 Routing API requests a month (check your key on TomTom's dashboard). A paid plan
+# can raise it in the options.
+DEFAULT_MONTHLY_QUOTA = 20000
+QUOTA_DAYS = 31  # the longest month
 
 IMPERIAL_UNITS = "imperial"
 METRIC_UNITS = "metric"
@@ -70,7 +72,7 @@ VEHICLE_TYPES = ["car", "taxi", "motorcycle"]
 # Countries whose motorways need a vignette (sticker or e-vignette): what Waze calls subscription roads.
 VIGNETTE_COUNTRIES = ["AUT", "BGR", "CHE", "CZE", "HUN", "MDA", "ROU", "SVK", "SVN"]
 
-# Polling. Waze: every 5 minutes at most, stretched when many routes share the daily quota.
+# Polling. Waze: every 5 minutes at most, stretched when many routes share the monthly quota.
 MIN_UPDATE_INTERVAL_MINUTES = 5
 QUOTA_RESERVE = 0.1  # kept for the action, manual refreshes and address searches
 SECONDS_BETWEEN_API_CALLS = 0.5
@@ -86,5 +88,5 @@ DEFAULT_OPTIONS: dict[str, str | bool | int | list[str] | dict[str, int]] = {
     CONF_INCL_FILTER: DEFAULT_FILTER,
     CONF_EXCL_FILTER: DEFAULT_FILTER,
     CONF_TIME_DELTA: DEFAULT_TIME_DELTA,
-    CONF_DAILY_QUOTA: DEFAULT_DAILY_QUOTA,
+    CONF_MONTHLY_QUOTA: DEFAULT_MONTHLY_QUOTA,
 }

@@ -1,4 +1,4 @@
-"""The coordinator: one route, read every five minutes (longer when many routes share one key's daily requests).
+"""The coordinator: one route, read every five minutes (longer when many routes share one key's monthly requests).
 
 Copyright (c) 2026 Cassar & Son Industries L.L.C.
 SPDX-License-Identifier: GPL-3.0-or-later
@@ -26,7 +26,7 @@ from .const import (
     CONF_AVOID_SUBSCRIPTION_ROADS,
     CONF_AVOID_TOLL_ROADS,
     CONF_BASE_COORDINATES,
-    CONF_DAILY_QUOTA,
+    CONF_MONTHLY_QUOTA,
     CONF_DESTINATION,
     CONF_EXCL_FILTER,
     CONF_INCL_FILTER,
@@ -35,12 +35,13 @@ from .const import (
     CONF_TIME_DELTA,
     CONF_UNITS,
     CONF_VEHICLE_TYPE,
-    DEFAULT_DAILY_QUOTA,
+    DEFAULT_MONTHLY_QUOTA,
     DEFAULT_REGION,
     DOMAIN,
     LOGGER,
     METRIC_UNITS,
     MIN_UPDATE_INTERVAL_MINUTES,
+    QUOTA_DAYS,
     QUOTA_RESERVE,
     SECONDS_BETWEEN_API_CALLS,
 )
@@ -75,13 +76,13 @@ class TomTomTravelTimeData:
     routes_found: int = 0
 
 
-def polling_interval(routes: int, daily_quota: int) -> timedelta:
-    """How often each of `routes` routes sharing one key may be read: the key's daily requests less a 10% reserve
-    for the action, refreshes and address searches, spread over the day; every five minutes at most."""
-    budget = daily_quota * (1 - QUOTA_RESERVE)
+def polling_interval(routes: int, monthly_quota: int) -> timedelta:
+    """How often each of `routes` routes sharing one key may be read: the key's routing requests a month less a 10%
+    reserve for the action and refreshes, spread over a 31-day month; every five minutes at most."""
+    budget = monthly_quota * (1 - QUOTA_RESERVE)
     if routes < 1 or budget <= 0:
         return timedelta(minutes=MIN_UPDATE_INTERVAL_MINUTES)
-    minutes = ceil(24 * 60 * routes / budget)
+    minutes = ceil(24 * 60 * QUOTA_DAYS * routes / budget)
     return timedelta(minutes=max(MIN_UPDATE_INTERVAL_MINUTES, minutes))
 
 
@@ -103,13 +104,13 @@ class TomTomTravelTimeCoordinator(DataUpdateCoordinator[TomTomTravelTimeData]):
 
     @property
     def api_key(self) -> str:
-        """The key this route is read with: routes with the same key share its daily requests."""
+        """The key this route is read with: routes with the same key share its monthly requests."""
         return str(self.config_entry.data[CONF_API_KEY]).strip()
 
     @property
-    def daily_quota(self) -> int:
-        """The key's requests a day (TomTom's free plan: 2,500)."""
-        return int(self.config_entry.options.get(CONF_DAILY_QUOTA) or DEFAULT_DAILY_QUOTA)
+    def monthly_quota(self) -> int:
+        """The key's routing requests a month (TomTom's free plan: about 20,000)."""
+        return int(self.config_entry.options.get(CONF_MONTHLY_QUOTA) or DEFAULT_MONTHLY_QUOTA)
 
     @callback
     def async_add_listener(self, update_callback: CALLBACK_TYPE, context: object = None) -> Callable[[], None]:
@@ -140,16 +141,16 @@ class TomTomTravelTimeCoordinator(DataUpdateCoordinator[TomTomTravelTimeData]):
 
     @callback
     def _async_update_intervals(self, removed_key: str | None = None) -> None:
-        """Spreads each key's daily requests over the routes polling with it, and warns when a key carries more
+        """Spreads each key's monthly requests over the routes polling with it, and warns when a key carries more
         routes than it can read once an hour."""
         polling = self.hass.data.get(POLLING, set())
         keys = {coordinator.api_key for coordinator in polling}
         crowded = False
         for key in keys:
             group = [coordinator for coordinator in polling if coordinator.api_key == key]
-            quota = min(coordinator.daily_quota for coordinator in group)
+            quota = min(coordinator.monthly_quota for coordinator in group)
             interval = polling_interval(len(group), quota)
-            if len(group) > floor(quota * (1 - QUOTA_RESERVE) / 24):
+            if len(group) > floor(quota * (1 - QUOTA_RESERVE) / (24 * QUOTA_DAYS)):
                 crowded = True
             for coordinator in group:
                 if coordinator.update_interval != interval:
@@ -164,7 +165,7 @@ class TomTomTravelTimeCoordinator(DataUpdateCoordinator[TomTomTravelTimeData]):
                 is_fixable=False,
                 severity=IssueSeverity.WARNING,
                 translation_key="too_many_polling_routes",
-                learn_more_url="https://github.com/jcassar/ha-tomtom-travel-time/blob/main/docs/entities.md#how-often",
+                learn_more_url="https://github.com/jcassar/ha-waze-tomtom/blob/main/docs/entities.md#how-often",
             )
         else:
             async_delete_issue(self.hass, DOMAIN, "too_many_polling_routes")

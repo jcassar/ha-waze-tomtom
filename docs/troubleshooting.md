@@ -5,7 +5,7 @@
 |---|---|
 | *TomTom refused this API key* | Copy the key again from **Dashboard > Keys**; check that it includes the Routing API and the Search API. A route whose key is refused asks for a new one (re-authenticate); the new key goes to every route that used the old one. |
 | *TomTom refused this domain for the key* | The key is limited to domains: type one of them exactly (`example.com`, not `ha.example.com` unless listed). |
-| *The TomTom API key has used up its requests* | The free plan's 2,500 requests a day are used. Fewer routes, polling off for some, another key, or a paid plan. |
+| *The TomTom API key has used up its requests* | The free plan's routing requests for the month are used (about 20,000). Fewer routes, polling off for some (update them from an automation only when needed), or a paid plan. |
 | *Unable to determine origin or destination* | The entity is missing or has no location, or TomTom found no place for the address. Try coordinates. |
 | Sensor *unknown*, log *No routes matched your filters* | The street filters exclude every route: compare them with the `street_names` attribute. |
 

@@ -17,7 +17,7 @@ from homeassistant.core import HomeAssistant
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMocker, AiohttpClientMockResponse
 
-from custom_components.tomtom_travel_time.const import (
+from custom_components.waze_tomtom.const import (
     CONF_DESTINATION,
     CONF_ORIGIN,
     DEFAULT_OPTIONS,
@@ -113,7 +113,7 @@ def auto_enable_custom_integrations(enable_custom_integrations: None) -> None:
 @pytest.fixture(autouse=True)
 def no_pause(monkeypatch: pytest.MonkeyPatch) -> None:
     """No half-second pause between TomTom calls in the tests."""
-    monkeypatch.setattr("custom_components.tomtom_travel_time.coordinator.SECONDS_BETWEEN_API_CALLS", 0)
+    monkeypatch.setattr("custom_components.waze_tomtom.coordinator.SECONDS_BETWEEN_API_CALLS", 0)
 
 
 @pytest.fixture

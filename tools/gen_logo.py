@@ -1,9 +1,9 @@
 """Draws the integration's logo, in the Cassar & Son Industries style (the CSI mark's green monitor, blue stand,
-plug and two-tone bolt), with a road winding to a map pin on the screen for TomTom Travel Time:
+plug and two-tone bolt), with a road winding to a map pin on the screen for Waze-compatible Travel Time (TomTom):
 
     python tools/gen_logo.py
 
-Writes custom_components/tomtom_travel_time/brand/icon.png (256 px) and icon@2x.png (512 px), the icon Home Assistant shows for
+Writes custom_components/waze_tomtom/brand/icon.png (256 px) and icon@2x.png (512 px), the icon Home Assistant shows for
 the integration, and images/logo_wordmark.png and logo_wordmark_dark.png (2048 x 512), the README's banner for light
 and dark pages. Drawn 4 times larger, then reduced, for smooth edges. Needs Pillow and Windows' Segoe UI fonts.
 
@@ -96,12 +96,12 @@ def draw_wordmark(theme: str) -> Image.Image:
     title = ImageFont.truetype(str(FONTS / "segoeuib.ttf"), 200 * S)
     sub = ImageFont.truetype(str(FONTS / "segoeui.ttf"), 66 * S)
     d.text((520 * S, 282 * S), "Travel Time", font=title, fill=TITLE[theme], anchor="ls")
-    d.text((526 * S, 404 * S), "TomTom routes and traffic, in Home Assistant", font=sub, fill=SUBTITLE[theme], anchor="ls")
+    d.text((526 * S, 404 * S), "Waze-compatible travel times on TomTom", font=sub, fill=SUBTITLE[theme], anchor="ls")
     return im.resize((w, h), Image.Resampling.LANCZOS)
 
 
 def main() -> None:
-    brand = ROOT / "custom_components" / "tomtom_travel_time" / "brand"
+    brand = ROOT / "custom_components" / "waze_tomtom" / "brand"
     images = ROOT / "images"
     brand.mkdir(parents=True, exist_ok=True)
     images.mkdir(exist_ok=True)

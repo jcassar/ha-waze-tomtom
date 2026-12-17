@@ -1,0 +1,15 @@
+{
+  "domain": "waze_tomtom",
+  "name": "Waze-compatible Travel Time (TomTom)",
+  "codeowners": [
+    "@jcassar"
+  ],
+  "config_flow": true,
+  "dependencies": [],
+  "documentation": "https://github.com/jcassar/ha-waze-tomtom",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/jcassar/ha-waze-tomtom/issues",
+  "requirements": [],
+  "version": "0.2.0"
+}

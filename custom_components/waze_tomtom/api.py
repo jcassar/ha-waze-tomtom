@@ -38,7 +38,7 @@ class TomTomAuthError(TomTomError):
 
 
 class TomTomQuotaError(TomTomError):
-    """The plan's daily requests are used up, or too many requests at once."""
+    """The plan's requests are used up, or too many requests at once."""
 
 
 class TomTomNotFoundError(TomTomError):

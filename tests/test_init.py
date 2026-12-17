@@ -17,11 +17,11 @@ from homeassistant.setup import async_setup_component
 from pytest_homeassistant_custom_component.common import MockConfigEntry, async_fire_time_changed
 from pytest_homeassistant_custom_component.components.diagnostics import get_diagnostics_for_config_entry
 
-from custom_components.tomtom_travel_time.const import (
+from custom_components.waze_tomtom.const import (
     CONF_AVOID_FERRIES,
     CONF_AVOID_SUBSCRIPTION_ROADS,
     CONF_AVOID_TOLL_ROADS,
-    CONF_DAILY_QUOTA,
+    CONF_MONTHLY_QUOTA,
     CONF_DESTINATION,
     CONF_EXCL_FILTER,
     CONF_INCL_FILTER,
@@ -33,7 +33,7 @@ from custom_components.tomtom_travel_time.const import (
     DEFAULT_OPTIONS,
     DOMAIN,
 )
-from custom_components.tomtom_travel_time.coordinator import polling_interval
+from custom_components.waze_tomtom.coordinator import polling_interval
 
 from .conftest import ADDRESS, KEY, FakeTomTom
 
@@ -193,10 +193,11 @@ async def test_refresh_and_unload(
 
 
 def test_polling_interval() -> None:
-    assert polling_interval(0, 2500) == timedelta(minutes=5)
-    assert polling_interval(4, 2500) == timedelta(minutes=5)
-    assert polling_interval(8, 2500) == timedelta(minutes=6)
-    assert polling_interval(100, 2500) == timedelta(minutes=64)
+    assert polling_interval(0, 20000) == timedelta(minutes=5)
+    assert polling_interval(2, 20000) == timedelta(minutes=5)
+    assert polling_interval(3, 20000) == timedelta(minutes=8)
+    assert polling_interval(4, 20000) == timedelta(minutes=10)
+    assert polling_interval(8, 20000) == timedelta(minutes=20)
     assert polling_interval(1, 0) == timedelta(minutes=5)
 
 
@@ -208,18 +209,18 @@ async def test_many_routes_share_a_key(hass: HomeAssistant, tomtom: FakeTomTom) 
             title=f"Route {index}",
             data={CONF_NAME: f"Route {index}", CONF_ORIGIN: "30.1,-97.1", CONF_DESTINATION: "30.2,-97.2",
                   CONF_REGION: "us", CONF_API_KEY: KEY},
-            options={**DEFAULT_OPTIONS, CONF_DAILY_QUOTA: 48},
+            options={**DEFAULT_OPTIONS, CONF_MONTHLY_QUOTA: 1000},
         )
         entry.add_to_hass(hass)
         entries.append(entry)
         assert await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
     coordinator = entries[0].runtime_data
-    assert coordinator.update_interval == polling_interval(3, 48)
+    assert coordinator.update_interval == polling_interval(3, 1000)
     assert ir.async_get(hass).async_get_issue(DOMAIN, "too_many_polling_routes") is not None
     for entry in entries[1:]:
         assert await hass.config_entries.async_unload(entry.entry_id)
-    assert coordinator.update_interval == polling_interval(1, 48)
+    assert coordinator.update_interval == polling_interval(1, 1000)
     assert ir.async_get(hass).async_get_issue(DOMAIN, "too_many_polling_routes") is None
 
 

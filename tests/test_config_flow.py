@@ -17,10 +17,10 @@ from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.tomtom_travel_time.const import (
+from custom_components.waze_tomtom.const import (
     CONF_AVOID_TOLL_ROADS,
     CONF_BASE_COORDINATES,
-    CONF_DAILY_QUOTA,
+    CONF_MONTHLY_QUOTA,
     CONF_DESTINATION,
     CONF_EXCL_FILTER,
     CONF_INCL_FILTER,
@@ -30,7 +30,7 @@ from custom_components.tomtom_travel_time.const import (
     CONF_UNITS,
     CONF_VEHICLE_TYPE,
     CONF_WAZE_ENTRY,
-    DEFAULT_DAILY_QUOTA,
+    DEFAULT_MONTHLY_QUOTA,
     DOMAIN,
 )
 
@@ -41,7 +41,7 @@ ROUTE = {CONF_NAME: "Work", CONF_ORIGIN: ORIGIN, CONF_DESTINATION: DESTINATION, 
 
 @pytest.fixture(autouse=True)
 def no_setup():
-    with patch("custom_components.tomtom_travel_time.async_setup_entry", return_value=True):
+    with patch("custom_components.waze_tomtom.async_setup_entry", return_value=True):
         yield
 
 
@@ -55,7 +55,7 @@ async def test_new_route(hass: HomeAssistant, tomtom: FakeTomTom) -> None:
     assert result["title"] == "Work"
     assert result["data"][CONF_API_KEY] == KEY
     assert result["options"][CONF_UNITS] == "imperial"
-    assert result["options"][CONF_DAILY_QUOTA] == DEFAULT_DAILY_QUOTA
+    assert result["options"][CONF_MONTHLY_QUOTA] == DEFAULT_MONTHLY_QUOTA
     assert CONF_BASE_COORDINATES in result["options"]
 
 
@@ -113,7 +113,7 @@ async def test_errors_on_destination_and_geocode(hass: HomeAssistant, tomtom: Fa
     assert result["errors"] == {"base": "cannot_connect"}
     tomtom.exception = None
     with patch(
-        "custom_components.tomtom_travel_time.api.TomTomClient.async_routes", side_effect=RuntimeError("boom")
+        "custom_components.waze_tomtom.api.TomTomClient.async_routes", side_effect=RuntimeError("boom")
     ):
         result = await hass.config_entries.flow.async_configure(result["flow_id"], ROUTE)
     assert result["errors"] == {"base": "unknown"}
@@ -203,13 +203,13 @@ async def test_options(hass: HomeAssistant, config_entry: MockConfigEntry) -> No
     result = await hass.config_entries.options.async_configure(
         result["flow_id"],
         {CONF_VEHICLE_TYPE: "motorcycle", CONF_UNITS: "metric", CONF_INCL_FILTER: ["", " I-35 "],
-         CONF_DAILY_QUOTA: 5000},
+         CONF_MONTHLY_QUOTA: 5000},
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY
     options = config_entry.options
     assert options[CONF_INCL_FILTER] == ["I-35"]
     assert options[CONF_EXCL_FILTER] == []
     assert options[CONF_TIME_DELTA] == {"minutes": 0}
-    assert options[CONF_DAILY_QUOTA] == 5000
+    assert options[CONF_MONTHLY_QUOTA] == 5000
     assert options[CONF_REALTIME] is False
     assert options[CONF_VEHICLE_TYPE] == "motorcycle"

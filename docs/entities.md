@@ -34,16 +34,17 @@ off. Unknown when no route passes the street filters.
 | Avoid toll roads?, Avoid ferries?, Avoid roads needing a vignette / subscription? | |
 | Time delta | Leave this long from now; negative: the usual traffic at that time of day |
 | Base coordinates | When an address matches several places, the nearest one is taken |
-| API key's requests a day | 2,500 on TomTom's free plan; raise it for a paid plan |
+| API key's routing requests a month | About 20,000 on TomTom's free plan (see your key on TomTom's dashboard); raise it for a paid plan |
 
 Street names are compared exactly, as TomTom writes them: copy them from the `street_names` attribute.
 
 ## How often
 
-A route is read every five minutes. Routes that share a key share its requests a day, less a tenth kept for the
-action, refreshes and address searches: with 2,500 a day, up to seven routes are read every five minutes; more are
-read less often (eight every six minutes, twenty every thirteen). When a key cannot read all its routes once an
-hour, a repair issue says so.
+A route is read every five minutes at most. Routes that share a key share its routing requests a month, less a
+tenth kept for the action and manual refreshes, spread over a 31-day month. With TomTom's free 20,000 a month: one
+or two routes every 5 minutes, three every 8, four every 10, eight every 20. When a key cannot read all its routes
+once an hour (more than 24 routes on the free plan), a repair issue says so. Address searches use TomTom's Search
+API, counted apart, and only once a day per address.
 
 To read a route only when needed: the entry's **⋮ > System options**, turn off polling, and call
 `homeassistant.update_entity` on its sensor from an automation (before you leave in the morning, say).
