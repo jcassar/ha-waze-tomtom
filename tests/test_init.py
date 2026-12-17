@@ -12,7 +12,7 @@ from freezegun.api import FrozenDateTimeFactory
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import CONF_API_KEY, CONF_NAME, CONF_REGION
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers import issue_registry as ir
+from homeassistant.helpers import entity_registry as er, issue_registry as ir
 from homeassistant.setup import async_setup_component
 from pytest_homeassistant_custom_component.common import MockConfigEntry, async_fire_time_changed
 from pytest_homeassistant_custom_component.components.diagnostics import get_diagnostics_for_config_entry
@@ -37,11 +37,17 @@ from custom_components.tomtom_travel_time.coordinator import polling_interval
 
 from .conftest import ADDRESS, KEY, FakeTomTom
 
-SENSOR = "sensor.to_the_airport"
+
+
+def sensor_id(hass: HomeAssistant, entry: MockConfigEntry) -> str:
+    """The route's sensor: its entity ID depends on Home Assistant's naming rules, its unique ID does not."""
+    entity_id = er.async_get(hass).async_get_entity_id("sensor", DOMAIN, entry.entry_id)
+    assert entity_id is not None
+    return entity_id
 
 
 async def test_sensor(hass: HomeAssistant, loaded_entry: MockConfigEntry, tomtom: FakeTomTom) -> None:
-    state = hass.states.get(SENSOR)
+    state = hass.states.get(sensor_id(hass, loaded_entry))
     assert state is not None
     assert float(state.state) == 18.5
     attrs = state.attributes
@@ -81,7 +87,7 @@ async def test_options_reach_tomtom(hass: HomeAssistant, config_entry: MockConfi
     )
     assert await hass.config_entries.async_setup(config_entry.entry_id)
     await hass.async_block_till_done()
-    state = hass.states.get(SENSOR)
+    state = hass.states.get(sensor_id(hass, config_entry))
     assert float(state.state) == 21.0  # the first route goes by I-35: excluded
     assert round(state.attributes["distance"], 2) == 9.94
     _, url, query, body = tomtom.route_calls()[0]
@@ -105,7 +111,7 @@ async def test_no_route_matches(hass: HomeAssistant, config_entry: MockConfigEnt
     hass.config_entries.async_update_entry(config_entry, options={**DEFAULT_OPTIONS, CONF_INCL_FILTER: ["Nowhere Rd"]})
     assert await hass.config_entries.async_setup(config_entry.entry_id)
     await hass.async_block_till_done()
-    state = hass.states.get(SENSOR)
+    state = hass.states.get(sensor_id(hass, config_entry))
     assert state.state == "unknown"
     assert state.attributes["route"] is None
 
@@ -115,7 +121,7 @@ async def test_no_route_found(hass: HomeAssistant, config_entry: MockConfigEntry
     tomtom.route_body = '{"detailedError": {"code": "NO_ROUTE_FOUND", "message": "No route"}}'
     assert await hass.config_entries.async_setup(config_entry.entry_id)
     await hass.async_block_till_done()
-    assert hass.states.get(SENSOR).state == "unknown"
+    assert hass.states.get(sensor_id(hass, config_entry)).state == "unknown"
 
 
 async def test_address_and_entity(
@@ -127,7 +133,7 @@ async def test_address_and_entity(
     )
     assert await hass.config_entries.async_setup(config_entry.entry_id)
     await hass.async_block_till_done()
-    state = hass.states.get(SENSOR)
+    state = hass.states.get(sensor_id(hass, config_entry))
     assert state.attributes["origin"] == "30.27472,-97.74037"
     assert state.attributes["destination"] == "30.2,-97.7"
     geocode = [c for c in tomtom.calls if c[0] == "geocode"]
@@ -174,7 +180,8 @@ async def test_refresh_and_unload(
     await async_setup_component(hass, "homeassistant", {})
     await hass.async_block_till_done()
     calls = len(tomtom.route_calls())
-    await hass.services.async_call("homeassistant", "update_entity", {"entity_id": SENSOR}, blocking=True)
+    entity_id = sensor_id(hass, loaded_entry)
+    await hass.services.async_call("homeassistant", "update_entity", {"entity_id": entity_id}, blocking=True)
     assert len(tomtom.route_calls()) > calls
     calls = len(tomtom.route_calls())
     freezer.tick(timedelta(minutes=6))
