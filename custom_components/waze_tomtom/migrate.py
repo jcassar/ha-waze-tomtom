@@ -7,6 +7,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
@@ -15,11 +17,40 @@ from homeassistant.helpers import entity_registry as er
 from .const import CONF_MIGRATE_FROM, DOMAIN, LOGGER, WAZE_DOMAIN
 
 
-async def async_take_over_waze(hass: HomeAssistant, entry: ConfigEntry) -> None:
-    """Once, on the first setup of a route copied from Waze with "Replace the Waze route" on."""
+@dataclass
+class Takeover:
+    """What the new sensor takes from the Waze one, applied once the sensor exists: Home Assistant names a new
+    sensor after its device and area, whatever the registry was given before."""
+
+    hass: HomeAssistant
+    entry: ConfigEntry
+    old: er.RegistryEntry
+
+    def apply(self) -> None:
+        """Gives the new sensor the Waze sensor's entity ID and customisations."""
+        registry = er.async_get(self.hass)
+        entity_id = registry.async_get_entity_id(Platform.SENSOR, DOMAIN, self.entry.entry_id)
+        if entity_id is None:
+            return
+        old = self.old
+        changes: dict = {
+            "name": old.name,
+            "icon": old.icon,
+            "area_id": old.area_id,
+            "labels": set(old.labels),
+            "aliases": set(old.aliases),
+        }
+        if entity_id != old.entity_id and registry.async_get(old.entity_id) is None:
+            changes["new_entity_id"] = old.entity_id
+        registry.async_update_entity(entity_id, **changes)
+        LOGGER.info("%s took over %s from Waze Travel Time", self.entry.title, old.entity_id)
+
+
+async def async_take_over_waze(hass: HomeAssistant, entry: ConfigEntry) -> Takeover | None:
+    """Once, on the first setup of a route copied from Waze with "Replace the Waze route" on: deletes the Waze entry
+    (which frees its sensor's entity ID) and returns what to apply once the new sensor exists."""
     waze_id = entry.data[CONF_MIGRATE_FROM]
     registry = er.async_get(hass)
-    waze_entry = hass.config_entries.async_get_entry(waze_id)
     old = next(
         (
             item
@@ -28,29 +59,12 @@ async def async_take_over_waze(hass: HomeAssistant, entry: ConfigEntry) -> None:
         ),
         None,
     )
+    waze_entry = hass.config_entries.async_get_entry(waze_id)
     if waze_entry is not None and waze_entry.domain == WAZE_DOMAIN:
-        await hass.config_entries.async_remove(waze_id)  # unloads it and frees its entity ID
+        await hass.config_entries.async_remove(waze_id)
     elif old is not None:
         registry.async_remove(old.entity_id)
-    if old is not None:
-        new = registry.async_get_or_create(
-            Platform.SENSOR,
-            DOMAIN,
-            entry.entry_id,
-            config_entry=entry,
-            suggested_object_id=old.entity_id.split(".", 1)[1],
-        )
-        changes: dict = {
-            "name": old.name,
-            "icon": old.icon,
-            "area_id": old.area_id,
-            "labels": set(old.labels),
-            "aliases": set(old.aliases),
-        }
-        if new.entity_id != old.entity_id and registry.async_get(old.entity_id) is None:
-            changes["new_entity_id"] = old.entity_id
-        registry.async_update_entity(new.entity_id, **changes)
-        LOGGER.info("%s took over %s from Waze Travel Time", entry.title, old.entity_id)
     hass.config_entries.async_update_entry(
         entry, data={key: value for key, value in entry.data.items() if key != CONF_MIGRATE_FROM}
     )
+    return Takeover(hass, entry, old) if old is not None else None

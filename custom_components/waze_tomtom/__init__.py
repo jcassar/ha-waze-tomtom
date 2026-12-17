@@ -30,13 +30,14 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
 
 async def async_setup_entry(hass: HomeAssistant, entry: TomTomConfigEntry) -> bool:
     """Takes over the Waze route it replaces (first setup only), reads the route once, then sets up its sensor."""
-    if entry.data.get(CONF_MIGRATE_FROM):
-        await async_take_over_waze(hass, entry)
+    takeover = await async_take_over_waze(hass, entry) if entry.data.get(CONF_MIGRATE_FROM) else None
     client = TomTomClient(async_get_clientsession(hass), entry.data[CONF_API_KEY], entry.data.get(CONF_REFERER))
     coordinator = TomTomTravelTimeCoordinator(hass, entry, client)
     entry.runtime_data = coordinator
     await coordinator.async_config_entry_first_refresh()
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    if takeover is not None:
+        takeover.apply()
     return True
 
 
