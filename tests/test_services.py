@@ -45,6 +45,25 @@ async def test_get_travel_times(hass: HomeAssistant, loaded_entry: MockConfigEnt
     assert geocode["lat"] == "30.200000"
 
 
+async def test_search_near_home_by_default(
+    hass: HomeAssistant, loaded_entry: MockConfigEntry, tomtom: FakeTomTom
+) -> None:
+    hass.config.latitude, hass.config.longitude = 30.4, -97.8
+    await hass.services.async_call(
+        DOMAIN, "get_travel_times", {"origin": "An airport", "destination": DESTINATION},
+        blocking=True, return_response=True,
+    )
+    geocode = [c for c in tomtom.calls if c[0] == "geocode"][-1][2]
+    assert (geocode["lat"], geocode["lon"]) == ("30.400000", "-97.800000")
+    hass.config.latitude, hass.config.longitude = 0, 0
+    await hass.services.async_call(
+        DOMAIN, "get_travel_times", {"origin": "Another airport", "destination": DESTINATION},
+        blocking=True, return_response=True,
+    )
+    geocode = [c for c in tomtom.calls if c[0] == "geocode"][-1][2]
+    assert geocode["lat"] == "40.713000"
+
+
 async def test_get_travel_times_errors(
     hass: HomeAssistant, loaded_entry: MockConfigEntry, tomtom: FakeTomTom
 ) -> None:

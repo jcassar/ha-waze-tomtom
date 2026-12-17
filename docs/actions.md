@@ -15,7 +15,7 @@ Every route between two places, as a response. The fields are Waze Travel Time's
 | `avoid_toll_roads`, `avoid_ferries`, `avoid_subscription_roads` | |
 | `incl_filter`, `excl_filter` | Lists of exact street names |
 | `time_delta` | Leave this long from now (`{hours: 0, minutes: 30}`) |
-| `base_coordinates` | `{latitude: …, longitude: …}` for the address search |
+| `base_coordinates` | `{latitude: …, longitude: …}` for the address search (default: Home Assistant's home) |
 | `config_entry_id` | The route whose API key to use (default: the first route set up) |
 
 ```yaml

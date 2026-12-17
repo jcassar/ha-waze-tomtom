@@ -90,7 +90,10 @@ async def async_resolve_place(
         raise TravelTimeError(translation_domain=DOMAIN, translation_key="unknown_origin_or_destination")
     if coordinates := parse_coordinates(resolved):
         return Place(f"{coordinates[0]},{coordinates[1]}", coordinates)
-    bias = base_coordinates or REGION_BASE_COORDS.get(region.lower())
+    # The search's bias point: the base coordinates, else Home Assistant's home, else the region's (Waze's default,
+    # New York for the US, would pick a namesake on the other side of the country).
+    home = (hass.config.latitude, hass.config.longitude) if hass.config.latitude or hass.config.longitude else None
+    bias = base_coordinates or home or REGION_BASE_COORDS.get(region.lower())
     countries = REGION_COUNTRIES.get(region.lower())
     cache = hass.data.setdefault(GEOCODE_CACHE, {})
     key = (resolved.strip().lower(), f"{bias[0]:.3f},{bias[1]:.3f}" if bias else None, countries)
