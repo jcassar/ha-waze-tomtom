@@ -46,6 +46,56 @@ duration and street names, as a response for scripts and automations. Same field
 region and options. Your Waze entries are left as they are until you delete them.
 [Moving from Waze](#moving-from-waze-travel-time)
 
+## All features
+
+**Setting up a route** (Settings > Devices & services, one entry per route)
+- Name, origin, destination and region (USA, North America, Europe, Israel, Australia), as with Waze.
+- Origin and destination as an address or a place's name, as `latitude,longitude`, as a zone's friendly name, or as
+  an entity ID: `person`, `device_tracker`, `zone`, or any sensor whose state or `latitude`/`longitude` attributes
+  hold a location. Entities are resolved again at every update, so a route follows a moving phone.
+- The route is checked when you submit it: both places are found and a route between them is computed.
+- **Copy a Waze Travel Time route**: name, places, region and every option, in one step.
+- TomTom API key, suggested again for the next routes; an **allowed domain** for keys limited to domains.
+- **Reconfigure** (change name, places, region) and **re-authenticate** (a refused key asks for a new one, which
+  goes to every route that used the old key).
+
+**Options** (Configure, applied at once)
+- Realtime travel time (live traffic) or usual traffic (TomTom's historic speeds).
+- Vehicle type: car, taxi, motorcycle.
+- Units: metric or imperial (default: Home Assistant's unit system).
+- Avoid toll roads; avoid ferries; avoid roads needing a vignette / subscription.
+- Streets to include: the first route taking one of them is chosen. Streets to exclude: routes taking one of them
+  are skipped. Exact names, as listed in the sensor's `street_names` attribute.
+- Time delta: leave later, with predicted traffic (negative: the usual traffic at that time of day).
+- Base coordinates: when an address matches several places, the nearest is taken (default: home).
+- The key's routing requests a month, so polling stays within your TomTom plan.
+
+**The sensor** (one per route, on the *TomTom* service device)
+- State: minutes, device class *duration*, state class *measurement*, shown without decimals; *unknown* when no
+  route passes the filters.
+- Waze's attributes: `duration`, `distance` (km or mi), `route` (its main roads), `origin`, `destination`.
+- TomTom's extras: `traffic_delay`, `duration_without_traffic`, `departure_time`, `arrival_time`,
+  `routes_found`, `street_names` (kept out of the history database).
+- Attribution *Powered by TomTom*.
+
+**Updates**
+- Every 5 minutes, stretched when many routes share one key's monthly requests; a repair issue when a key cannot
+  read its routes once an hour.
+- `homeassistant.update_entity` reads a route on demand; automatic polling can be turned off per route
+  (System options).
+- An address is searched once a day, not at every update. One request at a time, half a second apart.
+
+**The `waze_tomtom.get_travel_times` action**
+- Waze's fields: origin, destination, region, units, vehicle type, realtime, avoid toll roads / ferries /
+  subscription roads, streets to include / exclude, time delta, base coordinates; plus the route whose key to use.
+- Response: `routes`, up to three, each with `name`, `distance`, `duration`, `street_names`, and TomTom's
+  `traffic_delay`, `no_traffic_duration`, `departure_time`, `arrival_time`.
+
+**Housekeeping**
+- Diagnostics without the key, the route's name, its places or street filters.
+- Clear messages for a refused key, a refused domain, used-up requests, an unknown place, no route, no connection.
+- English translations; icons for the sensor and the action; brand icon.
+
 ## Install
 
 1. In HACS, add this repository as a custom repository (category *Integration*) and download **Waze-compatible Travel Time (TomTom)**.
