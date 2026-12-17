@@ -13,3 +13,9 @@ Diagnostics: the entry's **⋮ > Download diagnostics** (the key, places and fil
 **⋮ > Enable debug logging**.
 
 [← Back to the README](../README.md)
+
+## "Cannot migrate history … because the new entity_id is already in use"
+
+Logged once per route by **Replace the Waze route**, and harmless. The new sensor starts under a name of its own,
+then takes over the Waze sensor's entity ID, whose history and statistics are already there and carry on. Only the
+new sensor's first seconds, under its first name, are left behind.
