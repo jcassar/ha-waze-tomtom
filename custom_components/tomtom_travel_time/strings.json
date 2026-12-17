@@ -1,0 +1,243 @@
+{
+  "config": {
+    "abort": {
+      "reconfigure_successful": "The route was changed.",
+      "reauth_successful": "The new key is saved, for every route that used the old one."
+    },
+    "error": {
+      "cannot_connect": "TomTom could not be reached. Check Home Assistant's internet connection and try again.",
+      "invalid_auth": "TomTom refused this API key. Copy it again from your TomTom developer dashboard (Keys), and check that it includes the Routing API and the Search API.",
+      "quota_exceeded": "This key has used up its requests for today (TomTom's free plan: 2,500 a day). Try again tomorrow, or use another key.",
+      "unknown_place": "TomTom found no place for this. Check the address, the coordinates or the entity.",
+      "no_route": "TomTom found no route between these two places.",
+      "unknown": "Unexpected error. The log has the details.",
+      "invalid_referer": "TomTom refused this domain for the key. Type a domain listed in the key's allowed domains on your TomTom dashboard (a key allowed on example.com does not take ha.example.com unless *.example.com or ha.example.com is listed), or leave it empty for a key not limited to domains."
+    },
+    "step": {
+      "user": {
+        "title": "TomTom Travel Time",
+        "description": "Set up a new route, or copy one from Waze Travel Time (its name, places, region and options).",
+        "menu_options": {
+          "route": "New route",
+          "waze": "Copy a Waze Travel Time route"
+        }
+      },
+      "waze": {
+        "title": "Copy a Waze route",
+        "description": "Pick the Waze Travel Time route to copy. The Waze entry is left as it is: delete it yourself once this one works.",
+        "data": {
+          "waze_entry": "Waze route"
+        }
+      },
+      "route": {
+        "title": "Route",
+        "description": "For Origin and Destination, enter the address or the GPS coordinates of the location (GPS coordinates have to be separated by a comma). You can also enter an entity ID which provides this information in its state, an entity ID with latitude and longitude attributes, or a zone's friendly name.\n\nThe API key comes from your TomTom developer dashboard (Keys); routes can share one key.",
+        "data": {
+          "name": "Name",
+          "origin": "Origin",
+          "destination": "Destination",
+          "region": "Region",
+          "api_key": "TomTom API key",
+          "referer": "Allowed domain of the key"
+        },
+        "data_description": {
+          "region": "Narrows the address search to the region's countries.",
+          "api_key": "Routes that share a key share its requests a day.",
+          "referer": "Only for a key limited to some domains on your TomTom dashboard: one of those domains, sent to TomTom with each request. Leave it empty otherwise."
+        }
+      },
+      "reauth_confirm": {
+        "title": "New TomTom API key",
+        "description": "TomTom refused the API key of {name}. Paste a key from your TomTom developer dashboard. Every route that used the old key gets the new one.",
+        "data": {
+          "api_key": "TomTom API key",
+          "referer": "Allowed domain of the key"
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Route options",
+        "description": "Some options will allow you to force the integration to use a particular route or avoid a particular route in its time travel calculation.",
+        "data": {
+          "avoid_ferries": "Avoid ferries?",
+          "avoid_subscription_roads": "Avoid roads needing a vignette / subscription?",
+          "avoid_toll_roads": "Avoid toll roads?",
+          "base_coordinates": "Base coordinates",
+          "excl_filter": "Exact street name which must NOT be part of the selected route",
+          "incl_filter": "Exact street name which must be part of the selected route",
+          "realtime": "Realtime travel time?",
+          "time_delta": "Time delta",
+          "units": "Units",
+          "vehicle_type": "Vehicle type",
+          "daily_quota": "API key's requests a day"
+        },
+        "data_description": {
+          "base_coordinates": "When TomTom finds several places for an address, it picks the one nearest these coordinates.",
+          "time_delta": "Leave this long from now. A negative time uses the usual traffic at that time of day.",
+          "incl_filter": "The sensor's street_names attribute lists the names of the current route.",
+          "daily_quota": "TomTom's free plan gives 2,500 a day. Routes sharing a key are read less often than every 5 minutes when needed to stay within it."
+        }
+      }
+    }
+  },
+  "selector": {
+    "region": {
+      "options": {
+        "au": "Australia",
+        "eu": "Europe",
+        "il": "Israel",
+        "na": "North America",
+        "us": "USA"
+      }
+    },
+    "units": {
+      "options": {
+        "imperial": "Imperial system",
+        "metric": "Metric system"
+      }
+    },
+    "vehicle_type": {
+      "options": {
+        "car": "Car",
+        "motorcycle": "Motorcycle",
+        "taxi": "Taxi"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "travel_time": {
+        "name": "Travel time",
+        "state_attributes": {
+          "duration": {
+            "name": "Duration"
+          },
+          "distance": {
+            "name": "Distance"
+          },
+          "route": {
+            "name": "Route"
+          },
+          "origin": {
+            "name": "Origin"
+          },
+          "destination": {
+            "name": "Destination"
+          },
+          "traffic_delay": {
+            "name": "Traffic delay"
+          },
+          "duration_without_traffic": {
+            "name": "Duration without traffic"
+          },
+          "departure_time": {
+            "name": "Departure time"
+          },
+          "arrival_time": {
+            "name": "Arrival time"
+          },
+          "routes_found": {
+            "name": "Routes found"
+          },
+          "street_names": {
+            "name": "Street names"
+          }
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "auth_failed": {
+      "message": "TomTom refused the API key"
+    },
+    "connection_error": {
+      "message": "An error occurred while connecting to TomTom: {error}"
+    },
+    "update_error": {
+      "message": "An error occurred while retrieving data from TomTom: {error}"
+    },
+    "quota_exceeded": {
+      "message": "The TomTom API key has used up its requests: {error}"
+    },
+    "unknown_origin_or_destination": {
+      "message": "Unable to determine origin or destination"
+    },
+    "no_entry": {
+      "message": "Set up a TomTom Travel Time route first: the action uses its API key"
+    }
+  },
+  "issues": {
+    "too_many_polling_routes": {
+      "title": "Too many TomTom routes polling automatically",
+      "description": "An API key carries more routes than its requests a day can read once an hour, so they are read less often.\n\nTo read them more often, remove routes you no longer need, give some routes another API key, raise the key's requests a day in the options if your TomTom plan allows it, or turn off automatic polling for some routes (the entry's menu, System options) and update them with the `homeassistant.update_entity` action when needed."
+    }
+  },
+  "services": {
+    "get_travel_times": {
+      "name": "Get travel times",
+      "description": "Retrieves route alternatives and travel times between two locations.",
+      "fields": {
+        "origin": {
+          "name": "Origin",
+          "description": "The origin of the route."
+        },
+        "destination": {
+          "name": "Destination",
+          "description": "The destination of the route."
+        },
+        "region": {
+          "name": "Region",
+          "description": "Narrows the address search to the region's countries."
+        },
+        "units": {
+          "name": "Units",
+          "description": "Which unit system to use."
+        },
+        "vehicle_type": {
+          "name": "Vehicle type",
+          "description": "Which vehicle to use."
+        },
+        "realtime": {
+          "name": "Realtime travel time?",
+          "description": "Use real-time or statistical data."
+        },
+        "avoid_toll_roads": {
+          "name": "Avoid toll roads?",
+          "description": "Whether to avoid toll roads."
+        },
+        "avoid_ferries": {
+          "name": "Avoid ferries?",
+          "description": "Whether to avoid ferries."
+        },
+        "avoid_subscription_roads": {
+          "name": "Avoid roads needing a vignette / subscription?",
+          "description": "Whether to avoid subscription roads."
+        },
+        "incl_filter": {
+          "name": "Streets to include",
+          "description": "Exact street name which must be part of the selected route."
+        },
+        "excl_filter": {
+          "name": "Streets to exclude",
+          "description": "Exact street name which must NOT be part of the selected route."
+        },
+        "time_delta": {
+          "name": "Time delta",
+          "description": "Leave this long from now (negative: the usual traffic at that time of day)."
+        },
+        "base_coordinates": {
+          "name": "Base coordinates",
+          "description": "When TomTom finds several places for an address, it picks the one nearest these coordinates."
+        },
+        "config_entry_id": {
+          "name": "Route",
+          "description": "The route whose API key to use (default: the first one)."
+        }
+      }
+    }
+  },
+  "title": "TomTom Travel Time"
+}

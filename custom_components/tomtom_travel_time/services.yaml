@@ -1,0 +1,83 @@
+# Copyright (c) 2026 Cassar & Son Industries L.L.C.
+# SPDX-License-Identifier: GPL-3.0-or-later
+get_travel_times:
+  fields:
+    origin:
+      required: true
+      example: "30.2747,-97.7404"
+      selector:
+        text:
+    destination:
+      required: true
+      example: "zone.work"
+      selector:
+        text:
+    region:
+      required: false
+      default: "us"
+      selector:
+        select:
+          translation_key: region
+          options:
+            - us
+            - na
+            - eu
+            - il
+            - au
+    units:
+      default: "metric"
+      selector:
+        select:
+          translation_key: units
+          options:
+            - metric
+            - imperial
+    vehicle_type:
+      default: "car"
+      selector:
+        select:
+          translation_key: vehicle_type
+          options:
+            - car
+            - taxi
+            - motorcycle
+    realtime:
+      required: false
+      selector:
+        boolean:
+    avoid_toll_roads:
+      required: false
+      selector:
+        boolean:
+    avoid_ferries:
+      required: false
+      selector:
+        boolean:
+    avoid_subscription_roads:
+      required: false
+      selector:
+        boolean:
+    incl_filter:
+      required: false
+      selector:
+        text:
+          multiple: true
+    excl_filter:
+      required: false
+      selector:
+        text:
+          multiple: true
+    time_delta:
+      required: false
+      selector:
+        duration:
+          allow_negative: true
+    base_coordinates:
+      required: false
+      selector:
+        location:
+    config_entry_id:
+      required: false
+      selector:
+        config_entry:
+          integration: tomtom_travel_time
