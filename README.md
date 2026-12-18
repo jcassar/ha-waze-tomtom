@@ -164,8 +164,15 @@ You need Home Assistant 2026.2 or newer, and a free TomTom developer account.
 3. **Add the integration**: Settings → Devices & services → Add integration → **Waze-compatible Travel Time
    (TomTom)**. Copy a Waze route or set up a new one, and paste the key.
 
-Done. Each route is in Settings → Devices & services → Waze-compatible Travel Time (TomTom); its **Configure**
-button holds Waze's options.
+Done. Each route is in Settings → Devices & services → Waze-compatible Travel Time (TomTom). Everything is set in
+Home Assistant's own forms, never in YAML:
+
+- **Configure** (the route's cog): live traffic, vehicle, units, avoid toll roads, vignettes and ferries, the
+  streets to take or avoid, leave later, where to look for addresses, and the monthly request budget.
+- **Reconfigure** (the route's ⋮ menu): name, origin, destination and region.
+- **A new key**: asked for by itself when TomTom refuses the old one, with the key's allowed domain.
+
+It has no dashboard card of its own: its sensors work in any card, such as an entities, tile or history card.
 [Installation and setup, step by step](https://github.com/jcassar/ha-waze-tomtom/blob/main/docs/installation.md)
 
 ## More

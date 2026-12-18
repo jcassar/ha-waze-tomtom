@@ -6,6 +6,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 from __future__ import annotations
 
+import json
+from pathlib import Path
 from typing import Any
 from unittest.mock import patch
 
@@ -18,6 +20,8 @@ from homeassistant.data_entry_flow import FlowResultType
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.waze_tomtom.const import (
+    CONF_AVOID_FERRIES,
+    CONF_AVOID_SUBSCRIPTION_ROADS,
     CONF_AVOID_TOLL_ROADS,
     CONF_BASE_COORDINATES,
     CONF_MONTHLY_QUOTA,
@@ -225,3 +229,22 @@ async def test_options(hass: HomeAssistant, config_entry: MockConfigEntry) -> No
     assert options[CONF_MONTHLY_QUOTA] == 5000
     assert options[CONF_REALTIME] is False
     assert options[CONF_VEHICLE_TYPE] == "motorcycle"
+
+
+async def test_every_waze_setting_in_the_ui(
+    hass: HomeAssistant, tomtom: FakeTomTom, config_entry: MockConfigEntry
+) -> None:
+    """Every Waze Travel Time setting is a field of a UI form, with a label: nothing needs YAML."""
+    strings = json.loads((Path(__file__).parents[1] / "custom_components" / DOMAIN / "strings.json").read_text("utf-8"))
+    waze_options = {
+        CONF_REALTIME, CONF_VEHICLE_TYPE, CONF_UNITS, CONF_AVOID_TOLL_ROADS, CONF_AVOID_SUBSCRIPTION_ROADS,
+        CONF_AVOID_FERRIES, CONF_INCL_FILTER, CONF_EXCL_FILTER, CONF_TIME_DELTA, CONF_BASE_COORDINATES,
+    }
+    result = await hass.config_entries.options.async_init(config_entry.entry_id)
+    fields = {str(key) for key in result["data_schema"].schema}
+    assert waze_options <= fields
+    assert fields <= set(strings["options"]["step"]["init"]["data"])
+    result = await config_entry.start_reconfigure_flow(hass)
+    fields = {str(key) for key in result["data_schema"].schema}
+    assert {CONF_NAME, CONF_ORIGIN, CONF_DESTINATION, CONF_REGION} <= fields
+    assert fields <= set(strings["config"]["step"]["route"]["data"])
