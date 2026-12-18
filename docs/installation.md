@@ -38,6 +38,7 @@ When Waze Travel Time routes exist, the first screen offers to copy one, and to 
 over, entity ID and history included, and the Waze entry removed): see
 [Moving from Waze](../README.md#moving-from-waze-travel-time).
 
-To change a route later: the entry's **⋮ > Reconfigure**. To change its options: **Configure**.
+To change a route later, or its TomTom key or allowed domain: the entry's **⋮ > Reconfigure** (a new key or
+domain goes to every route that shared the old key). To change its options: **Configure**.
 
 [← Back to the README](../README.md)

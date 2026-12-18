@@ -101,8 +101,8 @@ OPTIONS_SCHEMA = vol.Schema(
 )
 
 
-def route_schema(with_key: bool) -> vol.Schema:
-    """The route form; the key is asked only when setting up, not when changing a route."""
+def route_schema() -> vol.Schema:
+    """The route form, with the key and its allowed domain (shown for setting up and for changing a route)."""
     fields: dict[Any, Any] = {
         vol.Required(CONF_NAME, default=DEFAULT_NAME): TextSelector(),
         vol.Required(CONF_ORIGIN): TextSelector(),
@@ -111,10 +111,22 @@ def route_schema(with_key: bool) -> vol.Schema:
             SelectSelectorConfig(options=REGIONS, mode=SelectSelectorMode.DROPDOWN, translation_key=CONF_REGION)
         ),
     }
-    if with_key:
-        fields[vol.Required(CONF_API_KEY)] = KEY_SELECTOR
-        fields[vol.Optional(CONF_REFERER)] = TextSelector()
+    fields[vol.Required(CONF_API_KEY)] = KEY_SELECTOR
+    fields[vol.Optional(CONF_REFERER)] = TextSelector()
     return vol.Schema(fields)
+
+
+def share_key(hass: HomeAssistant, entry: ConfigEntry, key: str, referer: str) -> None:
+    """A changed key (or allowed domain) goes to every other route that used the entry's key: routes that share a
+    key share its monthly requests, and a refused or replaced key is so for all of them."""
+    old = entry.data.get(CONF_API_KEY)
+    if (key, referer) == (old, entry.data.get(CONF_REFERER) or ""):
+        return
+    new = {CONF_API_KEY: key, CONF_REFERER: referer}
+    for other in hass.config_entries.async_entries(DOMAIN):
+        if other.entry_id != entry.entry_id and other.data.get(CONF_API_KEY) == old:
+            hass.config_entries.async_update_entry(other, data={**other.data, **new})
+            hass.config_entries.async_schedule_reload(other.entry_id)
 
 
 def default_options(hass: HomeAssistant) -> dict[str, Any]:
@@ -253,19 +265,14 @@ class TomTomTravelTimeConfigFlow(ConfigFlow, domain=DOMAIN):
         errors: dict[str, str] = {}
         if user_input is not None:
             data = {**user_input, CONF_REGION: str(user_input[CONF_REGION]).lower()}
-            if reconfigure:
-                entry = self._get_reconfigure_entry()
-                data[CONF_API_KEY] = entry.data[CONF_API_KEY]
-                if entry.data.get(CONF_REFERER):
-                    data[CONF_REFERER] = entry.data[CONF_REFERER]
             data[CONF_API_KEY] = str(data[CONF_API_KEY]).strip()
             data[CONF_REFERER] = str(data.get(CONF_REFERER) or "").strip()
             errors = await validate_route(self.hass, data, data[CONF_API_KEY], data[CONF_REFERER])
             if not errors:
                 if reconfigure:
-                    return self.async_update_reload_and_abort(
-                        self._get_reconfigure_entry(), title=data[CONF_NAME], data=data
-                    )
+                    entry = self._get_reconfigure_entry()
+                    share_key(self.hass, entry, data[CONF_API_KEY], data[CONF_REFERER])
+                    return self.async_update_reload_and_abort(entry, title=data[CONF_NAME], data=data)
                 if self._migrate_from:
                     data[CONF_MIGRATE_FROM] = self._migrate_from
                 return self.async_create_entry(
@@ -279,12 +286,12 @@ class TomTomTravelTimeConfigFlow(ConfigFlow, domain=DOMAIN):
             suggested = {**self._known_key(), **suggested}
         return self.async_show_form(
             step_id="route",
-            data_schema=self.add_suggested_values_to_schema(route_schema(not reconfigure), suggested),
+            data_schema=self.add_suggested_values_to_schema(route_schema(), suggested),
             errors=errors,
         )
 
     async def async_step_reconfigure(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        """Changes the route's name, places or region (the key: re-authenticate)."""
+        """Changes the route's name, places, region, key or the key's allowed domain."""
         return await self.async_step_route()
 
     async def async_step_reauth(self, entry_data: Mapping[str, Any]) -> ConfigFlowResult:
@@ -300,13 +307,10 @@ class TomTomTravelTimeConfigFlow(ConfigFlow, domain=DOMAIN):
             referer = str(user_input.get(CONF_REFERER) or "").strip()
             errors = await validate_route(self.hass, entry.data, key, referer)
             if not errors:
-                old = entry.data.get(CONF_API_KEY)
-                new = {CONF_API_KEY: key, CONF_REFERER: referer}
-                for other in self.hass.config_entries.async_entries(DOMAIN):
-                    if other.entry_id != entry.entry_id and other.data.get(CONF_API_KEY) == old:
-                        self.hass.config_entries.async_update_entry(other, data={**other.data, **new})
-                        self.hass.config_entries.async_schedule_reload(other.entry_id)
-                return self.async_update_reload_and_abort(entry, data_updates=new)
+                share_key(self.hass, entry, key, referer)
+                return self.async_update_reload_and_abort(
+                    entry, data_updates={CONF_API_KEY: key, CONF_REFERER: referer}
+                )
         return self.async_show_form(
             step_id="reauth_confirm",
             data_schema=self.add_suggested_values_to_schema(

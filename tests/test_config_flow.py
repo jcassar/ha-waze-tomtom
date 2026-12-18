@@ -181,16 +181,46 @@ async def test_copy_from_waze(hass: HomeAssistant, tomtom: FakeTomTom) -> None:
 async def test_reconfigure(hass: HomeAssistant, tomtom: FakeTomTom, config_entry: MockConfigEntry) -> None:
     result = await config_entry.start_reconfigure_flow(hass)
     assert result["step_id"] == "route"
-    assert CONF_API_KEY not in result["data_schema"].schema
+    schema = result["data_schema"].schema
+    suggested = {str(k): (k.description or {}).get("suggested_value") for k in schema}
+    assert suggested[CONF_API_KEY] == KEY and suggested["referer"] == "example.com"
+    other = MockConfigEntry(domain=DOMAIN, title="Other", data={**config_entry.data, CONF_NAME: "Other"})
+    other.add_to_hass(hass)
     result = await hass.config_entries.flow.async_configure(
         result["flow_id"],
-        {CONF_NAME: "Renamed", CONF_ORIGIN: DESTINATION, CONF_DESTINATION: ORIGIN, CONF_REGION: "na"},
+        {CONF_NAME: "Renamed", CONF_ORIGIN: DESTINATION, CONF_DESTINATION: ORIGIN, CONF_REGION: "na",
+         CONF_API_KEY: KEY, "referer": "example.com"},
     )
     assert result["type"] is FlowResultType.ABORT
     assert result["reason"] == "reconfigure_successful"
     assert config_entry.title == "Renamed"
     assert config_entry.data[CONF_REGION] == "na"
     assert config_entry.data[CONF_API_KEY] == KEY
+    assert other.data[CONF_API_KEY] == KEY
+
+
+async def test_reconfigure_key_and_domain(
+    hass: HomeAssistant, tomtom: FakeTomTom, config_entry: MockConfigEntry
+) -> None:
+    """A new key and allowed domain: checked, saved, and given to the routes that shared the old key."""
+    other = MockConfigEntry(domain=DOMAIN, title="Other", data={**config_entry.data, CONF_NAME: "Other"})
+    other.add_to_hass(hass)
+    third = MockConfigEntry(domain=DOMAIN, title="Third", data={**config_entry.data, CONF_API_KEY: "another"})
+    third.add_to_hass(hass)
+    route = {CONF_NAME: "Route", CONF_ORIGIN: ORIGIN, CONF_DESTINATION: DESTINATION, CONF_REGION: "us"}
+    result = await config_entry.start_reconfigure_flow(hass)
+    tomtom.route_status = 403
+    tomtom.route_body = "Developer Inactive"
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {**route, CONF_API_KEY: "bad"})
+    assert result["errors"] == {CONF_API_KEY: "invalid_auth"}
+    assert config_entry.data[CONF_API_KEY] == KEY
+    tomtom.route_status = 200
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {**route, CONF_API_KEY: " new-key "})
+    assert result["reason"] == "reconfigure_successful"
+    assert config_entry.data[CONF_API_KEY] == "new-key"
+    assert config_entry.data["referer"] == ""
+    assert other.data[CONF_API_KEY] == "new-key" and other.data["referer"] == ""
+    assert third.data[CONF_API_KEY] == "another" and third.data["referer"] == "example.com"
 
 
 async def test_reauth(hass: HomeAssistant, tomtom: FakeTomTom, config_entry: MockConfigEntry) -> None:
@@ -246,5 +276,5 @@ async def test_every_waze_setting_in_the_ui(
     assert fields <= set(strings["options"]["step"]["init"]["data"])
     result = await config_entry.start_reconfigure_flow(hass)
     fields = {str(key) for key in result["data_schema"].schema}
-    assert {CONF_NAME, CONF_ORIGIN, CONF_DESTINATION, CONF_REGION} <= fields
+    assert {CONF_NAME, CONF_ORIGIN, CONF_DESTINATION, CONF_REGION, CONF_API_KEY, "referer"} <= fields
     assert fields <= set(strings["config"]["step"]["route"]["data"])

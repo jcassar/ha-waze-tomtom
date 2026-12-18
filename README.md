@@ -64,8 +64,8 @@ free plan's monthly requests last the month. Read a route only when you need it 
   it: the new sensor takes over the Waze sensor's entity ID, name, icon, area, labels and aliases (history and
   statistics carry on), and the Waze entry is removed.
 - TomTom API key, suggested again for the next routes; an **allowed domain** for keys limited to domains.
-- **Reconfigure** (change name, places, region) and **re-authenticate** (a refused key asks for a new one, which
-  goes to every route that used the old key).
+- **Reconfigure** (change name, places, region, the key and its allowed domain) and **re-authenticate** (a refused
+  key asks for a new one). A changed key or domain goes to every route that used the old key.
 
 **Options** (Configure, applied at once)
 - Realtime travel time (live traffic) or usual traffic (TomTom's historic speeds).
@@ -119,7 +119,7 @@ free plan's monthly requests last the month. Read a route only when you need it 
 
 | Waze Travel Time | Waze-compatible Travel Time (TomTom) |
 |---|---|
-| Config flow: name, origin, destination, region; reconfigure | ✅ Same fields; plus the API key. The region narrows the address search to its countries (US; US, CA, MX; Europe; IL; AU) |
+| Config flow: name, origin, destination, region; reconfigure | ✅ Same fields; plus the API key and its allowed domain, in both. The region narrows the address search to its countries (US; US, CA, MX; Europe; IL; AU) |
 | Origin and destination: address, coordinates, entity, zone name | ✅ Same (Home Assistant's own place lookup), addresses through TomTom's search, remembered for a day |
 | Realtime travel time | ✅ Live traffic; off: TomTom's historic speeds (Waze's "statistical") |
 | Vehicle type: car, taxi, motorcycle | ✅ TomTom's travel modes car, taxi, motorcycle. *Approximation*: in North America TomTom routes taxis and motorcycles much like cars, as Waze did |
@@ -169,8 +169,9 @@ Home Assistant's own forms, never in YAML:
 
 - **Configure** (the route's cog): live traffic, vehicle, units, avoid toll roads, vignettes and ferries, the
   streets to take or avoid, leave later, where to look for addresses, and the monthly request budget.
-- **Reconfigure** (the route's ⋮ menu): name, origin, destination and region.
-- **A new key**: asked for by itself when TomTom refuses the old one, with the key's allowed domain.
+- **Reconfigure** (the route's ⋮ menu): name, origin, destination, region, the TomTom key and its allowed domain.
+  A new key or domain goes to every route that shared the old key.
+- **A new key** is also asked for by itself when TomTom refuses the old one.
 
 It has no dashboard card of its own: its sensors work in any card, such as an entities, tile or history card.
 [Installation and setup, step by step](https://github.com/jcassar/ha-waze-tomtom/blob/main/docs/installation.md)

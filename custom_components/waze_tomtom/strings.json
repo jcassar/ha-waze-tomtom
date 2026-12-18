@@ -46,7 +46,7 @@
         },
         "data_description": {
           "region": "Narrows the address search to the region's countries.",
-          "api_key": "Routes that share a key share its monthly requests.",
+          "api_key": "Routes that share a key share its monthly requests. A key changed here goes to every route that used the old one.",
           "referer": "Only for a key limited to some domains on your TomTom dashboard: one of those domains, sent to TomTom with each request. Leave it empty otherwise."
         }
       },
